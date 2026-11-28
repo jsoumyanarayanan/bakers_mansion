@@ -1,219 +1,116 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Clock, Minus, Plus, X } from "lucide-react";
-import { toast } from "sonner";
-import { addonGroupById, categoryById, itemById } from "@/data/menu";
-import { useStore } from "@/lib/store";
-import { availability, unitPrice } from "@/lib/pricing";
-import { rupees, cx } from "@/lib/format";
-import ItemArt from "./ItemArt";
-import { DietMark, Rating, Tag } from "./Bits";
+import { MessageCircle, Minus, Plus, X } from "lucide-react";
+import { cakeExtras, menu, settings, waLink } from "@/data/menu";
+import { useSheet } from "@/lib/sheet";
+import { asset, rupees, cx } from "@/lib/format";
 
-/** Bottom sheet on phones, centred dialog on desktop. Variants, add-ons, message on cake, quantity. */
+/** Tap any item: choose size and quantity, then send the order line on WhatsApp. No cart. */
 export default function ItemSheet() {
-  const { sheetItem, openItem, add } = useStore();
-  const item = sheetItem ? itemById(sheetItem) : undefined;
+  const { open, setOpen } = useSheet();
+  const [sectionId, itemId] = open ? open.split("/") : [];
+  const section = menu.find((s) => s.id === sectionId);
+  const item = section?.items.find((i) => i.id === itemId);
+  const isCake = sectionId === "cakes";
 
-  const [variantId, setVariantId] = useState<string | undefined>();
-  const [picked, setPicked] = useState<Record<string, string | true>>({});
+  const [size, setSize] = useState(0);
   const [qty, setQty] = useState(1);
-  const [notes, setNotes] = useState("");
+  const [note, setNote] = useState("");
 
   useEffect(() => {
-    setVariantId(item?.variants?.[0]?.id);
-    setPicked({});
+    setSize(0);
     setQty(1);
-    setNotes("");
-  }, [item?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+    setNote("");
+  }, [open]);
 
   useEffect(() => {
     if (!item) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && openItem(null);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
     };
-  }, [item, openItem]);
+  }, [item, setOpen]);
 
-  const groups = useMemo(() => (item?.addonGroupIds ?? []).map(addonGroupById).filter(Boolean) as NonNullable<ReturnType<typeof addonGroupById>>[], [item]);
-  const addons = Object.entries(picked).map(([id, v]) => ({ id, text: typeof v === "string" ? v : undefined }));
-  const unit = item ? unitPrice(item, variantId, addons) : 0;
-  const missing = groups.find((g) => g.minSelect > 0 && !g.addons.some((a) => picked[a.id]));
-  const pairs = (item?.pairIds ?? []).map(itemById).filter(Boolean).slice(0, 3);
-  const av = item ? availability(item) : null;
-  const blocked = av && (av.state === "soldout" || av.state === "later");
-
-  const toggle = (gid: string, aid: string, isText?: boolean) => {
-    const g = addonGroupById(gid)!;
-    setPicked((p) => {
-      const n = { ...p };
-      if (n[aid] !== undefined) delete n[aid];
-      else {
-        if (g.maxSelect === 1) g.addons.forEach((a) => delete n[a.id]);
-        else if (g.addons.filter((a) => n[a.id] !== undefined).length >= g.maxSelect) return p;
-        n[aid] = isText ? "" : true;
-      }
-      return n;
-    });
-  };
-
-  const submit = () => {
-    if (!item || missing) return;
-    add({ itemId: item.id, variantId, qty, addons, notes: notes.trim() || undefined });
-    toast.success(`${qty} × ${item.name} added`, { duration: 1500 });
-    openItem(null);
-  };
+  const price = item ? (item.sizes ? item.sizes[size].price : item.price!) : 0;
+  const line = item ? `${qty} × ${item.name}${item.sizes ? ` (${item.sizes[size].label})` : ""}${item.note ? ` [${item.note}]` : ""} at ${rupees(price)} each` : "";
+  const message = `Hi Baker's Mansion, I would like to order:\n${line}${note.trim() ? `\nNote: ${note.trim()}` : ""}\n\nMy name and address:`;
 
   return (
     <AnimatePresence>
-      {item && (
+      {item && section && (
         <motion.div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <button type="button" className="absolute inset-0 bg-black/60 backdrop-blur-[2px]" aria-label="Close" onClick={() => openItem(null)} />
+          <button type="button" className="absolute inset-0 bg-choc-950/60" aria-label="Close" onClick={() => setOpen(null)} />
           <motion.div
             role="dialog"
             aria-modal="true"
             aria-label={item.name}
-            className="relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl bg-cream shadow-2xl sm:max-w-lg sm:rounded-3xl"
+            className="relative flex max-h-[min(88dvh,720px)] w-full flex-col overflow-hidden rounded-t-3xl bg-cream shadow-2xl sm:max-w-md sm:rounded-3xl"
             initial={{ y: 60, opacity: 0.6 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 80, opacity: 0 }}
             transition={{ type: "spring", damping: 28, stiffness: 320 }}
-            drag="y"
-            dragConstraints={{ top: 0, bottom: 0 }}
-            dragElastic={{ top: 0, bottom: 0.6 }}
-            onDragEnd={(_, i) => i.offset.y > 120 && openItem(null)}
           >
-            <div className="relative">
-              <ItemArt item={item} size="lg" rounded="rounded-none" className="aspect-[16/10] w-full" />
-              <span className="absolute left-1/2 top-2 h-1.5 w-12 -translate-x-1/2 rounded-full bg-white/70 sm:hidden" aria-hidden />
-              <button type="button" onClick={() => openItem(null)} className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full bg-black/55 text-white backdrop-blur" aria-label="Close">
+            {/* header: never scrolls */}
+            <div className="relative shrink-0 border-b border-crust bg-white px-5 pb-4 pt-5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={asset("/brand/logo.webp")} alt="" aria-hidden className="pointer-events-none absolute -right-4 -top-4 h-28 w-28 rounded-3xl opacity-[0.08]" />
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-gold-ink">{section.name}</p>
+              <h2 className="mt-1 pr-12 font-display text-2xl font-extrabold leading-tight text-choc-700">{item.name}</h2>
+              {item.note && <p className="text-sm text-choc-500">{item.note}</p>}
+              <p className="mt-1 text-lg font-bold text-choc-700">{rupees(price)}</p>
+              <button type="button" onClick={() => setOpen(null)} className="absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-full bg-cream-2 text-choc-700" aria-label="Close">
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto overscroll-contain px-5 pb-4 pt-4">
-              <div className="flex items-center gap-2">
-                <DietMark diet={item.diet} />
-                {item.tags?.map((t) => <Tag key={t} tag={t} />)}
-              </div>
-              <h2 className="mt-1 font-display text-2xl font-bold leading-tight text-choc-700">{item.name}</h2>
-              <div className="mt-1 flex items-center gap-3">
-                <Rating value={item.rating} count={item.ratingCount} />
-                <span className="text-xs text-choc-500">{categoryById(item.categoryId)?.name}</span>
-              </div>
-              <p className="mt-2 text-[15px] leading-relaxed text-choc-600">{item.description}</p>
-              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-choc-500">
-                {item.serves && <span>{item.serves}</span>}
-                {item.shelfLife && <span>{item.shelfLife}</span>}
-                {item.allergens?.length ? <span>Contains {item.allergens.join(", ")}</span> : null}
-                {item.preorderHours ? (
-                  <span className="inline-flex items-center gap-1 font-semibold text-choc-600">
-                    <Clock className="h-3.5 w-3.5" /> Order {item.preorderHours} h ahead · paid in full online
-                  </span>
-                ) : null}
-              </div>
-              {av?.text && <p className={cx("mt-2 text-sm font-semibold", av.low ? "text-toast" : "text-nonveg")}>{av.text}</p>}
-
-              {item.variants?.length ? (
-                <fieldset className="mt-5">
-                  <legend className="font-display text-base font-bold text-choc-700">Choose size</legend>
-                  <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                    {item.variants.map((v) => (
-                      <label key={v.id} className={cx("cursor-pointer rounded-xl border-2 bg-white px-3 py-2.5 text-sm transition", variantId === v.id ? "border-gold-400 shadow-glow" : "border-crust")}>
-                        <input type="radio" className="sr-only" name="variant" checked={variantId === v.id} onChange={() => setVariantId(v.id)} />
-                        <span className="block font-semibold text-choc-700">{v.name}</span>
-                        <span className="text-choc-500">{rupees(v.price)}</span>
+            {/* body: the only part that scrolls */}
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">
+              {item.sizes && (
+                <fieldset>
+                  <legend className="font-display text-base font-bold text-choc-700">Size</legend>
+                  <div className="mt-2 grid grid-cols-2 gap-2">
+                    {item.sizes.map((s, k) => (
+                      <label key={s.label} className={cx("flex min-h-14 cursor-pointer flex-col justify-center rounded-xl border-2 bg-white px-3", size === k ? "border-gold-400 shadow-glow" : "border-crust")}>
+                        <input type="radio" className="sr-only" name="size" checked={size === k} onChange={() => setSize(k)} />
+                        <span className="font-semibold text-choc-700">{s.label}</span>
+                        <span className="text-sm text-choc-600">{rupees(s.price)}</span>
                       </label>
                     ))}
                   </div>
                 </fieldset>
-              ) : null}
-
-              {groups.map((g) => (
-                <fieldset key={g.id} className="mt-5">
-                  <legend className="flex w-full items-baseline justify-between font-display text-base font-bold text-choc-700">
-                    {g.name}
-                    <span className="font-sans text-xs font-normal text-choc-500">{g.minSelect ? "Required, pick 1" : `Optional, up to ${g.maxSelect}`}</span>
-                  </legend>
-                  <div className="mt-2 divide-y divide-crust rounded-xl border border-crust bg-white">
-                    {g.addons.map((a) => {
-                      const on = picked[a.id] !== undefined;
-                      return (
-                        <div key={a.id} className="px-3">
-                          <label className="flex min-h-12 cursor-pointer items-center justify-between gap-3 py-2">
-                            <span className="flex items-center gap-3">
-                              <input
-                                type={g.maxSelect === 1 ? "radio" : "checkbox"}
-                                name={g.id}
-                                checked={on}
-                                onChange={() => toggle(g.id, a.id, a.isText)}
-                                className="h-5 w-5 accent-[#e3a200]"
-                              />
-                              <span className="text-[15px] text-choc-700">{a.name}</span>
-                            </span>
-                            <span className="text-sm text-choc-500">{a.price ? "+" + rupees(a.price) : "Free"}</span>
-                          </label>
-                          {a.isText && on && (
-                            <input
-                              autoFocus
-                              maxLength={40}
-                              value={String(picked[a.id] || "")}
-                              onChange={(e) => setPicked((p) => ({ ...p, [a.id]: e.target.value }))}
-                              placeholder={a.placeholder}
-                              className="mb-3 w-full rounded-lg border border-crust bg-cream px-3 py-2.5 text-[16px] outline-none focus:border-gold-400"
-                              aria-label={a.name}
-                            />
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </fieldset>
-              ))}
-
-              <label className="mt-5 block">
-                <span className="font-display text-base font-bold text-choc-700">Cooking instructions</span>
-                <input value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={120} placeholder="Less spicy, no onion..." className="mt-2 w-full rounded-xl border border-crust bg-white px-3 py-3 text-[16px] outline-none focus:border-gold-400" />
-              </label>
-
-              {pairs.length > 0 && (
-                <div className="mt-6">
-                  <p className="font-display text-base font-bold text-choc-700">Goes well with</p>
-                  <div className="no-scrollbar mt-2 flex gap-3 overflow-x-auto pb-1">
-                    {pairs.map((p) => (
-                      <button key={p!.id} type="button" onClick={() => openItem(p!.id)} className="w-28 shrink-0 text-left">
-                        <ItemArt item={p!} size="sm" className="aspect-square w-full" rounded="rounded-xl" />
-                        <p className="mt-1 line-clamp-1 text-sm font-semibold text-choc-700">{p!.name}</p>
-                        <p className="text-xs text-choc-500">{rupees(p!.variants?.[0]?.price ?? p!.price)}</p>
-                      </button>
+              )}
+              {isCake && (
+                <div className="mt-4 rounded-xl bg-white p-3 text-sm text-choc-600 ring-1 ring-crust">
+                  <p className="font-semibold text-choc-700">Extras (ask in your message)</p>
+                  <ul className="mt-1 space-y-0.5">
+                    {cakeExtras.map((e) => (
+                      <li key={e.id}>{e.name}: {e.price}</li>
                     ))}
-                  </div>
+                  </ul>
+                  <p className="mt-2">Advance notice: {settings.cakeNotice}</p>
                 </div>
               )}
+              <label className="mt-4 block">
+                <span className="font-display text-base font-bold text-choc-700">Note for the shop</span>
+                <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={120} placeholder={isCake ? "Eggless, message on cake, date..." : "Less spicy, extra cheese..."} className="mt-2 h-12 w-full rounded-xl border border-crust bg-white px-3 text-[16px] outline-none focus:border-gold-400" />
+              </label>
             </div>
 
-            <div className="flex items-center gap-3 border-t border-crust bg-white px-5 py-3 pb-safe">
+            {/* action row: always visible above the safe area */}
+            <div className="flex shrink-0 items-center gap-3 border-t border-crust bg-white px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
               <div className="flex h-12 items-center rounded-xl border border-crust">
-                <button type="button" className="grid h-full w-11 place-items-center" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Fewer">
-                  <Minus className="h-4 w-4" />
-                </button>
+                <button type="button" className="grid h-full w-11 place-items-center" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Fewer"><Minus className="h-4 w-4" /></button>
                 <span className="w-6 text-center font-bold" aria-live="polite">{qty}</span>
-                <button type="button" className="grid h-full w-11 place-items-center" onClick={() => setQty((q) => Math.min(50, q + 1))} aria-label="More">
-                  <Plus className="h-4 w-4" />
-                </button>
+                <button type="button" className="grid h-full w-11 place-items-center" onClick={() => setQty((q) => Math.min(50, q + 1))} aria-label="More"><Plus className="h-4 w-4" /></button>
               </div>
-              <button
-                type="button"
-                disabled={!!blocked || !!missing}
-                onClick={submit}
-                className="h-12 flex-1 rounded-xl bg-gold-400 font-bold text-choc-900 shadow-card transition active:scale-[0.98] disabled:bg-crust disabled:text-choc-500"
-              >
-                {blocked ? av!.text : missing ? `Choose ${missing.name.toLowerCase()}` : `Add item · ${rupees(unit * qty)}`}
-              </button>
+              <a href={waLink(message)} target="_blank" rel="noreferrer" className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-choc-900 font-bold text-cream">
+                <MessageCircle className="h-5 w-5 text-gold-400" /> Order on WhatsApp
+              </a>
             </div>
           </motion.div>
         </motion.div>
@@ -221,4 +118,3 @@ export default function ItemSheet() {
     </AnimatePresence>
   );
 }
-

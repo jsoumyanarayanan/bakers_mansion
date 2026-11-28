@@ -1,207 +1,208 @@
 /**
- * SAMPLE MENU for the design preview.
- * Names, prices and photos are placeholders until the owner's menu sheet arrives.
- * Prices are in paise and GST-inclusive.
+ * Baker's Mansion: business facts and the printed menu.
+ * Source: the owner's printed 11-page menu (March 2024, updated March 2026) and facts confirmed by JSN.
+ * Prices are in rupees, exactly as printed. Fully vegetarian.
+ * Do not add items, prices or numbers that are not in the printed menu.
  */
-import type { AddonGroup, Category, Item, Offer } from "@/lib/types";
 
-const rs = (n: number) => n * 100;
+export type Size = { label: string; price: number };
+export type MenuItem = { id: string; name: string; price?: number; sizes?: Size[]; note?: string };
+export type Section = { id: string; name: string; printedName?: string; blurb?: string; items: MenuItem[] };
 
-export const settings = {
-  storeName: "Baker's Mansion",
-  tagline: "Bakes & Fries",
-  promise: "Enjoy the sweetness of heaven",
-  phone: "+91 87784 03470",
-  whatsapp: "918778403470",
-  address: "5A/160, Ground Floor, JB Complex, Thiruvancherri Village, Selaiyur, Chennai",
-  shop: { lat: 12.9206, lng: 80.1385 },
-  upiId: "bakersmansion@upi",
-  payeeName: "Baker's Mansion",
-  hours: { open: "11:00", close: "21:00" },
-  lastOrderMins: 20,
-  radiusKm: 8,
-  feeSlabs: [
-    { uptoKm: 3, fee: rs(20) },
-    { uptoKm: 5, fee: rs(40) },
-    { uptoKm: 8, fee: rs(60) },
-  ],
-  beyondRadiusFee: rs(80),
-  freeDeliveryAbove: rs(499),
-  minOrder: rs(149),
-  packagingPerOrder: 0,
-  cashEnabled: true,
-  payTimeoutMin: 15,
-  slotMinutes: 30,
-  scheduleDays: 7,
-  fssai: "FSSAI licence no. to be added",
-  gstin: "GSTIN to be added",
+const slug = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+
+export const PHONE_MAIN = { display: "+91 98843 46060", tel: "tel:+919884346060", wa: "919884346060" };
+export const PHONE_ALT = { display: "+91 87784 03470", tel: "tel:+918778403470" };
+export const EMAIL = "niranjan.ramanathan@bakersmansion.com";
+export const GOOGLE_LISTING = "https://maps.app.goo.gl/dFXyh3jiFesCXayg9?g_st=ac";
+
+export const waLink = (text?: string) => `https://wa.me/${PHONE_MAIN.wa}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
+export const ORDER_TEXT = "Hi Baker's Mansion, I would like to place an order.";
+
+export type Branch = {
+  id: string;
+  name: string;
+  area: string;
+  address: string;
+  directions: string;
+  reviews?: string;
+  postalCode: string;
+  geo?: { lat: number; lng: number };
 };
 
-export const categories: Category[] = [
-  { id: "bakes", name: "Fresh Bakes", slug: "bakes", tagline: "Puffs, buns and breads from the morning oven", art: { emoji: "🥐", from: "#f7b500", to: "#b85c00" } },
-  { id: "cakes", name: "Celebration Cakes", slug: "cakes", tagline: "Order 24 hours ahead, written your way", art: { emoji: "🎂", from: "#f39ab0", to: "#8a2b4a" } },
-  { id: "desserts", name: "Desserts", slug: "desserts", tagline: "Brownies, jars and pastries", art: { emoji: "🍰", from: "#ffd9a8", to: "#7a4a31" } },
-  { id: "fries", name: "Fries & Snacks", slug: "fries", tagline: "Golden, crisp, loaded", art: { emoji: "🍟", from: "#ffd75e", to: "#c2410c" } },
-  { id: "chaat", name: "Chaat Corner", slug: "chaat", tagline: "Evenings, 4 pm to 9 pm", art: { emoji: "🥙", from: "#9bd36b", to: "#2f6b1f" }, availableFrom: "16:00", availableTo: "21:00" },
-  { id: "burgers", name: "Burgers, Rolls & Sandwiches", slug: "burgers", tagline: "Toasted, stacked, wrapped", art: { emoji: "🍔", from: "#ffb15e", to: "#7a2e0e" } },
-  { id: "meals", name: "Chinese & Biryani", slug: "meals", tagline: "Wok-tossed and dum-cooked", art: { emoji: "🍛", from: "#ff9f5a", to: "#8b1e0f" } },
-  { id: "drinks", name: "Shakes & Beverages", slug: "drinks", tagline: "Thick shakes and hot cups", art: { emoji: "🥤", from: "#b8a2ff", to: "#3b2a7a" } },
+export const branches: Branch[] = [
+  {
+    id: "tambaram",
+    name: "Mappedu, Tambaram",
+    area: "Tambaram",
+    address: "5A/610, Vengambakkam Main Road, Mappedu, Tambaram, Chennai - 126",
+    // No Google listing link was provided for this branch yet: Maps search of the printed address.
+    directions: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Baker's Mansion, 5A/610, Vengambakkam Main Road, Mappedu, Tambaram, Chennai 600126")}`,
+    postalCode: "600126",
+  },
+  {
+    id: "new-perungalathur",
+    name: "Aalapakkam, New Perungalathur",
+    area: "New Perungalathur",
+    address: "A6, Aandal Complex, NGO Nagar, Aalapakkam, New Perungalathur, Chennai - 600063",
+    directions: GOOGLE_LISTING,
+    reviews: GOOGLE_LISTING,
+    postalCode: "600063",
+    geo: { lat: 12.8900747, lng: 80.115593 },
+  },
 ];
 
-export const addonGroups: AddonGroup[] = [
-  {
-    id: "cake-options",
-    name: "Make it yours",
-    minSelect: 0,
-    maxSelect: 3,
-    addons: [
-      { id: "eggless", name: "Eggless", price: rs(50) },
-      { id: "candles", name: "Candles & knife", price: rs(20) },
-      { id: "msg", name: "Message on cake", price: 0, isText: true, placeholder: "Happy Birthday Anu!" },
+export const settings = {
+  name: "Baker's Mansion",
+  tagline: "Bakes & Fries",
+  coverLine: "We Love to Bake",
+  promise: "Enjoy the Sweetness of heaven",
+  story: "We are locally crafted food & cakes, serving since 2010.",
+  since: 2010,
+  hours: { open: "11:00", close: "21:00" },
+  lastOrderMins: 0,
+  delivery: {
+    radiusKm: 8,
+    slabs: [
+      { uptoKm: 3, fee: 20 },
+      { uptoKm: 5, fee: 40 },
+      { uptoKm: 8, fee: 60 },
     ],
+    beyond: 80,
+    freeAbove: 499,
+    minOrder: 149,
+  },
+  // Confirmed that custom cakes need advance notice; the amount is not decided yet.
+  cakeNotice: "[to be confirmed]",
+};
+
+export const cakeExtras = [
+  { id: "pullover", name: "Pull Over Cake", price: "₹300 extra per kg" },
+  { id: "shape", name: "Shape cake / on top", price: "₹100 extra (minimum 3 kg)" },
+  { id: "eggless", name: "Eggless cake", price: "₹100 extra per kg" },
+  { id: "fruit", name: "Fruit decoration", price: "₹200 extra per kg" },
+  { id: "choco", name: "Chocolate decoration", price: "₹150 extra per kg" },
+  { id: "photo", name: "Photo cake", price: "₹250 extra per A4 sheet" },
+];
+
+const items = (list: [string, number, string?][]): MenuItem[] => list.map(([name, price, note]) => ({ id: slug(name), name, price, note }));
+const cakes = (list: [string, number, number][]): MenuItem[] =>
+  list.map(([name, half, one]) => ({ id: slug(name), name, sizes: [{ label: "½ kg", price: half }, { label: "1 kg", price: one }] }));
+
+/** Printed sections, in book order. */
+export const sections: Section[] = [
+  {
+    id: "chaat",
+    name: "Chaat",
+    printedName: "Chat",
+    items: items([
+      ["Pani Puri", 30, "7 pieces"],
+      ["Sukha Puri", 40],
+      ["Vada Pav", 40],
+      ["Channa Masala", 50],
+      ["Dahi Samosa", 50],
+      ["Dahi Chat", 55],
+      ["Sev Puri", 55],
+      ["Samosa Chat", 55],
+      ["Veg Roll Channa", 55],
+      ["Masala Puri", 55],
+      ["Aloo Chat", 55],
+      ["Bread Channa", 55],
+      ["Papdi Chat", 55],
+      ["Bhel Puri", 55],
+      ["Cutlet Channa", 55],
+      ["Dahi Bhel", 60],
+      ["Dahi Papdi Chat", 60],
+      ["Dahi Puri", 60],
+      ["Mix Chat", 60],
+      ["Paneer Bhel", 65],
+      ["Paneer Chat", 65],
+      ["Paneer Sev Puri", 65],
+      ["Paneer Papdi Chat", 65],
+      ["Pav Bhaji", 65],
+    ]),
   },
   {
-    id: "fries-extras",
-    name: "Extras",
-    minSelect: 0,
-    maxSelect: 3,
-    addons: [
-      { id: "cheese", name: "Extra cheese", price: rs(30) },
-      { id: "peri", name: "Peri-peri dust", price: rs(15) },
-      { id: "mayo", name: "Garlic mayo dip", price: rs(20) },
-    ],
-  },
-  {
-    id: "burger-extras",
-    name: "Add-ons",
-    minSelect: 0,
-    maxSelect: 2,
-    addons: [
-      { id: "b-cheese", name: "Cheese slice", price: rs(20) },
-      { id: "b-fries", name: "Make it a meal (fries + drink)", price: rs(79) },
-    ],
-  },
-  {
-    id: "spice",
-    name: "Spice level",
-    minSelect: 1,
-    maxSelect: 1,
-    addons: [
-      { id: "mild", name: "Mild", price: 0 },
-      { id: "medium", name: "Medium", price: 0 },
-      { id: "hot", name: "Hot", price: 0 },
-    ],
+    id: "cakes",
+    name: "Fresh Cream Cake",
+    blurb: "½ kg and 1 kg. Extras below.",
+    items: cakes([
+      ["Vanilla", 300, 550],
+      ["Black forest", 300, 550],
+      ["White Forest", 350, 600],
+      ["Butterscotch", 350, 650],
+      ["Fruita Forest", 350, 750],
+      ["Mango", 350, 600],
+      ["Pineapple", 350, 600],
+      ["Strawberry", 350, 600],
+      ["Black Currant", 350, 700],
+      ["Litchi Strawberry", 400, 750],
+      ["Choco Vanilla", 350, 700],
+      ["Berry Blast", 400, 800],
+      ["Choco strawberry", 375, 750],
+      ["Choco mango", 375, 750],
+      ["Berry Mango", 400, 800],
+      ["Honey almond", 450, 850],
+      ["Cashew khoa cake", 450, 800],
+      ["Pista cake", 450, 850],
+      ["Choco Mocha", 400, 800],
+      ["Blueberry", 400, 800],
+      ["Choco scotch", 450, 850],
+      ["German Black forest", 400, 800],
+      ["Irish Coffee", 400, 750],
+      ["Choco Caramel", 450, 800],
+      ["Choco Truffle", 400, 800],
+      ["Choco Almond", 450, 850],
+      ["Caramel Scotch", 450, 850],
+      ["Wine Cake", 450, 900],
+      ["Choco Fudge", 475, 850],
+      ["Cheese Cake", 550, 1000],
+      ["Red Velvet", 550, 1000],
+      ["Bakers mansion special", 600, 1200],
+      ["Rainbow", 650, 1200],
+      ["Piñata cake", 650, 1200],
+      ["Rasamalai cake", 800, 1600],
+      ["Gulab Jamun Cake", 600, 1200],
+      ["Choco mousse cake", 550, 1000],
+      ["Dream Cake", 650, 1200],
+      ["Tres Leches", 650, 1200],
+      ["Rosemilk Cake", 500, 900],
+      ["Triple Berry Cake", 450, 850],
+      ["Royal Butterscotch", 600, 1100],
+    ]),
   },
 ];
 
-type Seed = Omit<Item, "slug" | "art"> & { art?: Item["art"]; emoji?: string };
-
-const seeds: Seed[] = [
-  // Fresh Bakes
-  { id: "veg-puff", categoryId: "bakes", name: "Veg Puff", description: "Flaky butter pastry filled with spiced potato and peas.", diet: "VEG", price: rs(25), prepMinutes: 5, tags: ["bestseller"], emoji: "🥐", rating: 4.5, ratingCount: 312, soldThisWeek: 410, pairIds: ["ginger-tea", "cold-coffee"] },
-  { id: "egg-puff", categoryId: "bakes", name: "Egg Puff", description: "Half boiled egg in masala, wrapped in golden puff pastry.", diet: "EGG", price: rs(30), prepMinutes: 5, tags: ["bestseller"], emoji: "🥚", rating: 4.6, ratingCount: 288, soldThisWeek: 365, pairIds: ["ginger-tea"] },
-  { id: "chicken-puff", categoryId: "bakes", name: "Chicken Puff", description: "Pepper chicken kheema in a crisp, buttery shell.", diet: "NONVEG", price: rs(40), prepMinutes: 5, tags: ["bestseller"], emoji: "🍗", rating: 4.7, ratingCount: 401, soldThisWeek: 520, stockLeft: 3, pairIds: ["cold-coffee"] },
-  { id: "paneer-puff", categoryId: "bakes", name: "Paneer Tikka Puff", description: "Smoky paneer tikka filling with onion and capsicum.", diet: "VEG", price: rs(40), prepMinutes: 5, tags: ["new"], emoji: "🧀", rating: 4.4, ratingCount: 64, soldThisWeek: 140 },
-  { id: "bun-butter-jam", categoryId: "bakes", name: "Bun Butter Jam", description: "Soft milk bun, salted butter and mixed fruit jam.", diet: "VEG", price: rs(35), prepMinutes: 4, emoji: "🍞", rating: 4.3, ratingCount: 90, soldThisWeek: 120, pairIds: ["ginger-tea"] },
-  { id: "honey-cake", categoryId: "bakes", name: "Honey Cake Slice", description: "Classic Chennai bakery honey cake with coconut and jam.", diet: "EGG", price: rs(30), prepMinutes: 2, tags: ["bestseller"], emoji: "🍯", rating: 4.6, ratingCount: 210, soldThisWeek: 300 },
-  { id: "dilkush", categoryId: "bakes", name: "Dilkush", description: "Sweet bread stuffed with tutti frutti and coconut.", diet: "VEG", price: rs(45), prepMinutes: 2, emoji: "🥧", rating: 4.2, ratingCount: 70, soldThisWeek: 85 },
-  { id: "butter-cookies", categoryId: "bakes", name: "Butter Cookies (250 g)", description: "Melt-in-the-mouth cookies, baked fresh every morning.", diet: "VEG", price: rs(120), prepMinutes: 2, shelfLife: "Best within 7 days", emoji: "🍪", rating: 4.5, ratingCount: 120, soldThisWeek: 95, tags: ["eggless"] },
-  { id: "sandwich-bread", categoryId: "bakes", name: "Milk Bread Loaf", description: "Soft sliced milk bread, 400 g.", diet: "VEG", price: rs(50), prepMinutes: 2, emoji: "🍞", inStock: false, backAt: "17:00", rating: 4.4, ratingCount: 55 },
-
-  // Cakes (prepaid, 24 h notice)
-  {
-    id: "black-forest", categoryId: "cakes", name: "Black Forest Cake", description: "Chocolate sponge, whipped cream, cherries and dark chocolate shavings.", diet: "EGG", price: rs(550), prepMinutes: 30, preorderHours: 24, prepayRequired: true, tags: ["bestseller"], emoji: "🎂",
-    variants: [{ id: "bf-05", name: "0.5 kg", price: rs(550) }, { id: "bf-1", name: "1 kg", price: rs(1000) }, { id: "bf-2", name: "2 kg", price: rs(1900) }],
-    addonGroupIds: ["cake-options"], serves: "0.5 kg serves 4 to 6", rating: 4.7, ratingCount: 180, soldThisWeek: 42,
-  },
-  {
-    id: "red-velvet", categoryId: "cakes", name: "Red Velvet Cake", description: "Velvety cocoa layers with cream cheese frosting.", diet: "EGG", price: rs(650), prepMinutes: 30, preorderHours: 24, prepayRequired: true, tags: ["chef"], emoji: "❤️",
-    variants: [{ id: "rv-05", name: "0.5 kg", price: rs(650) }, { id: "rv-1", name: "1 kg", price: rs(1200) }],
-    addonGroupIds: ["cake-options"], rating: 4.8, ratingCount: 96, soldThisWeek: 30,
-  },
-  {
-    id: "butterscotch", categoryId: "cakes", name: "Butterscotch Crunch Cake", description: "Butterscotch sponge, praline crunch and caramel drizzle.", diet: "EGG", price: rs(500), prepMinutes: 30, preorderHours: 24, prepayRequired: true, emoji: "🍮",
-    variants: [{ id: "bs-05", name: "0.5 kg", price: rs(500) }, { id: "bs-1", name: "1 kg", price: rs(950) }],
-    addonGroupIds: ["cake-options"], rating: 4.6, ratingCount: 140, soldThisWeek: 36,
-  },
-  {
-    id: "choco-truffle", categoryId: "cakes", name: "Chocolate Truffle Cake", description: "Rich dark chocolate ganache layered cake.", diet: "EGG", price: rs(600), prepMinutes: 30, preorderHours: 24, prepayRequired: true, tags: ["bestseller"], emoji: "🍫",
-    variants: [{ id: "ct-05", name: "0.5 kg", price: rs(600) }, { id: "ct-1", name: "1 kg", price: rs(1100) }],
-    addonGroupIds: ["cake-options"], rating: 4.8, ratingCount: 220, soldThisWeek: 51,
-  },
-
-  // Desserts
-  { id: "brownie", categoryId: "desserts", name: "Walnut Brownie", description: "Fudgy brownie studded with toasted walnuts.", diet: "EGG", price: rs(80), prepMinutes: 3, tags: ["bestseller"], emoji: "🟫", allergens: ["nuts", "gluten", "dairy"], rating: 4.7, ratingCount: 260, soldThisWeek: 190, pairIds: ["cold-coffee"] },
-  { id: "sizzling-brownie", categoryId: "desserts", name: "Sizzling Brownie", description: "Hot brownie on a sizzler with vanilla ice cream and chocolate sauce.", diet: "EGG", price: rs(180), prepMinutes: 10, tags: ["chef"], emoji: "🔥", rating: 4.8, ratingCount: 88, soldThisWeek: 60 },
-  { id: "jar-cake", categoryId: "desserts", name: "Choco Jar Cake", description: "Layers of chocolate sponge, ganache and cream in a jar.", diet: "EGG", price: rs(150), prepMinutes: 3, tags: ["new"], emoji: "🫙", rating: 4.5, ratingCount: 45, soldThisWeek: 70 },
-  { id: "pineapple-pastry", categoryId: "desserts", name: "Pineapple Pastry", description: "Light sponge, fresh cream and pineapple.", diet: "EGG", price: rs(60), prepMinutes: 2, emoji: "🍍", rating: 4.4, ratingCount: 150, soldThisWeek: 110 },
-  { id: "tres-leches", categoryId: "desserts", name: "Rasmalai Tres Leches", description: "Milk-soaked sponge with saffron, cardamom and pistachio.", diet: "EGG", price: rs(140), prepMinutes: 3, tags: ["chef", "new"], emoji: "🥛", rating: 4.9, ratingCount: 40, soldThisWeek: 55 },
-  { id: "eggless-choco-cupcake", categoryId: "desserts", name: "Eggless Choco Cupcake", description: "Moist chocolate cupcake with ganache swirl.", diet: "VEG", price: rs(55), prepMinutes: 2, tags: ["eggless"], emoji: "🧁", rating: 4.3, ratingCount: 60, soldThisWeek: 75 },
-
-  // Fries & Snacks
-  { id: "salted-fries", categoryId: "fries", name: "Classic Salted Fries", description: "Crisp golden fries with sea salt.", diet: "VEG", price: rs(90), prepMinutes: 8, tags: ["bestseller"], emoji: "🍟", addonGroupIds: ["fries-extras"], variants: [{ id: "sf-r", name: "Regular", price: rs(90) }, { id: "sf-l", name: "Large", price: rs(130) }], rating: 4.5, ratingCount: 330, soldThisWeek: 280, pairIds: ["mojito", "veg-burger"] },
-  { id: "peri-fries", categoryId: "fries", name: "Peri-Peri Fries", description: "Fries tossed in fiery peri-peri spice.", diet: "VEG", price: rs(110), prepMinutes: 8, tags: ["spicy", "bestseller"], emoji: "🌶️", addonGroupIds: ["fries-extras"], rating: 4.6, ratingCount: 260, soldThisWeek: 240, pairIds: ["mojito"] },
-  { id: "loaded-cheese-fries", categoryId: "fries", name: "Loaded Cheese Fries", description: "Fries under molten cheese sauce, jalapeño and herbs.", diet: "VEG", price: rs(150), prepMinutes: 10, tags: ["chef"], emoji: "🧀", addonGroupIds: ["fries-extras"], rating: 4.7, ratingCount: 190, soldThisWeek: 170 },
-  { id: "chicken-popcorn", categoryId: "fries", name: "Chicken Popcorn", description: "Bite-size crunchy fried chicken with dip.", diet: "NONVEG", price: rs(160), prepMinutes: 10, tags: ["bestseller"], emoji: "🍗", rating: 4.6, ratingCount: 210, soldThisWeek: 200 },
-  { id: "veg-nuggets", categoryId: "fries", name: "Veg Nuggets (6 pcs)", description: "Crumbed veggie nuggets with tomato dip.", diet: "VEG", price: rs(110), prepMinutes: 8, emoji: "🥕", rating: 4.2, ratingCount: 80, soldThisWeek: 60 },
-  { id: "samosa", categoryId: "fries", name: "Punjabi Samosa (2 pcs)", description: "Crisp pastry, spiced potato, mint chutney.", diet: "VEG", price: rs(40), prepMinutes: 5, emoji: "🥟", rating: 4.4, ratingCount: 140, soldThisWeek: 150, pairIds: ["ginger-tea"] },
-
-  // Chaat Corner (evenings)
-  { id: "pani-puri", categoryId: "chaat", name: "Pani Puri", description: "Six crisp puris, spiced potato and tangy mint water.", diet: "VEG", price: rs(50), prepMinutes: 6, tags: ["bestseller"], emoji: "🫧", rating: 4.6, ratingCount: 240, soldThisWeek: 260 },
-  { id: "bhel-puri", categoryId: "chaat", name: "Bhel Puri", description: "Puffed rice, sev, onion, tomato and chutneys.", diet: "VEG", price: rs(60), prepMinutes: 5, emoji: "🥗", rating: 4.4, ratingCount: 130, soldThisWeek: 140 },
-  { id: "samosa-chaat", categoryId: "chaat", name: "Samosa Chaat", description: "Crushed samosa, chole, curd, sweet and green chutney.", diet: "VEG", price: rs(80), prepMinutes: 7, tags: ["bestseller"], emoji: "🥣", rating: 4.7, ratingCount: 160, soldThisWeek: 170 },
-  { id: "dahi-puri", categoryId: "chaat", name: "Dahi Puri", description: "Puris filled with potato, chilled curd and chutneys.", diet: "VEG", price: rs(70), prepMinutes: 6, emoji: "🍶", rating: 4.5, ratingCount: 110, soldThisWeek: 100 },
-  { id: "masala-puri", categoryId: "chaat", name: "Masala Puri", description: "Chennai-style hot pea masala over crushed puris.", diet: "VEG", price: rs(60), prepMinutes: 6, tags: ["spicy"], emoji: "🌶️", rating: 4.5, ratingCount: 95, soldThisWeek: 90 },
-  { id: "pav-bhaji", categoryId: "chaat", name: "Pav Bhaji", description: "Buttery bhaji with two toasted pavs, onion and lemon.", diet: "VEG", price: rs(110), prepMinutes: 10, tags: ["chef"], emoji: "🍲", rating: 4.6, ratingCount: 120, soldThisWeek: 115 },
-
-  // Burgers, rolls, sandwiches
-  { id: "veg-burger", categoryId: "burgers", name: "Crispy Veg Burger", description: "Crumbed veg patty, lettuce, tomato and house mayo.", diet: "VEG", price: rs(99), prepMinutes: 10, emoji: "🍔", addonGroupIds: ["burger-extras"], rating: 4.3, ratingCount: 150, soldThisWeek: 130, pairIds: ["salted-fries", "mojito"] },
-  { id: "chicken-burger", categoryId: "burgers", name: "Fried Chicken Burger", description: "Crunchy chicken fillet, slaw and spicy mayo.", diet: "NONVEG", price: rs(149), prepMinutes: 12, tags: ["bestseller"], emoji: "🍔", addonGroupIds: ["burger-extras"], rating: 4.6, ratingCount: 230, soldThisWeek: 190, pairIds: ["peri-fries", "mojito"] },
-  { id: "paneer-roll", categoryId: "burgers", name: "Paneer Tikka Roll", description: "Charred paneer tikka, onions and mint mayo in a paratha.", diet: "VEG", price: rs(120), prepMinutes: 10, emoji: "🌯", rating: 4.5, ratingCount: 110, soldThisWeek: 100 },
-  { id: "chicken-shawarma", categoryId: "burgers", name: "Chicken Shawarma", description: "Grilled chicken, garlic toum and pickles in rumali.", diet: "NONVEG", price: rs(130), prepMinutes: 10, tags: ["bestseller"], emoji: "🌯", rating: 4.7, ratingCount: 310, soldThisWeek: 260, inStock: false },
-  { id: "club-sandwich", categoryId: "burgers", name: "Veg Club Sandwich", description: "Triple-decker with veggies, cheese and coleslaw.", diet: "VEG", price: rs(130), prepMinutes: 10, emoji: "🥪", rating: 4.3, ratingCount: 70, soldThisWeek: 60 },
-
-  // Chinese & Biryani
-  { id: "veg-noodles", categoryId: "meals", name: "Veg Hakka Noodles", description: "Wok-tossed noodles with crunchy vegetables.", diet: "VEG", price: rs(140), prepMinutes: 12, emoji: "🍜", addonGroupIds: ["spice"], rating: 4.3, ratingCount: 140, soldThisWeek: 110 },
-  { id: "chicken-fried-rice", categoryId: "meals", name: "Chicken Fried Rice", description: "Egg, chicken and spring onion fried rice.", diet: "NONVEG", price: rs(170), prepMinutes: 12, tags: ["bestseller"], emoji: "🍚", addonGroupIds: ["spice"], rating: 4.5, ratingCount: 260, soldThisWeek: 210 },
-  { id: "gobi-manchurian", categoryId: "meals", name: "Gobi Manchurian", description: "Crispy cauliflower in tangy Indo-Chinese sauce.", diet: "VEG", price: rs(130), prepMinutes: 12, tags: ["spicy"], emoji: "🥦", addonGroupIds: ["spice"], rating: 4.4, ratingCount: 170, soldThisWeek: 140 },
-  { id: "chicken-biryani", categoryId: "meals", name: "Chicken Dum Biryani", description: "Seeraga samba biryani with tender chicken, raita and brinjal curry.", diet: "NONVEG", price: rs(220), prepMinutes: 15, tags: ["bestseller", "chef"], emoji: "🍛", rating: 4.7, ratingCount: 380, soldThisWeek: 300, pairIds: ["mojito"] },
-  { id: "chilli-chicken", categoryId: "meals", name: "Chilli Chicken", description: "Dry-tossed chicken with peppers and green chilli.", diet: "NONVEG", price: rs(190), prepMinutes: 14, tags: ["spicy"], emoji: "🌶️", addonGroupIds: ["spice"], rating: 4.5, ratingCount: 200, soldThisWeek: 150 },
-
-  // Shakes & beverages
-  { id: "cold-coffee", categoryId: "drinks", name: "Cold Coffee", description: "Thick, frothy cold coffee with a cocoa dust.", diet: "VEG", price: rs(90), prepMinutes: 5, tags: ["bestseller"], emoji: "🧋", rating: 4.6, ratingCount: 250, soldThisWeek: 220 },
-  { id: "oreo-shake", categoryId: "drinks", name: "Oreo Thick Shake", description: "Blended cookies, ice cream and milk.", diet: "VEG", price: rs(130), prepMinutes: 6, emoji: "🥤", rating: 4.7, ratingCount: 180, soldThisWeek: 160 },
-  { id: "mojito", categoryId: "drinks", name: "Virgin Mojito", description: "Mint, lime and soda over crushed ice.", diet: "VEG", price: rs(80), prepMinutes: 4, emoji: "🍹", rating: 4.4, ratingCount: 130, soldThisWeek: 140 },
-  { id: "ginger-tea", categoryId: "drinks", name: "Ginger Tea", description: "Strong chai with fresh ginger.", diet: "VEG", price: rs(20), prepMinutes: 3, emoji: "☕", rating: 4.5, ratingCount: 300, soldThisWeek: 400 },
+/** Book order of all printed sections. Sections whose page has not been loaded yet are filled in from the printed PDF. */
+export const sectionOrder = [
+  "chaat",
+  "sandwich",
+  "chocolate",
+  "club-sandwich",
+  "out-of-the-book",
+  "pizza-sandwich",
+  "toasty",
+  "fries",
+  "quick-bites",
+  "burger",
+  "pizza",
+  "milk-shake",
+  "lassi",
+  "mocktails",
+  "fresh-juice",
+  "cakes",
+  "ice-cream",
+  "desserts",
+  "beverages",
 ];
 
-const catArt = Object.fromEntries(categories.map((c) => [c.id, c.art]));
+export const menu = sectionOrder.map((id) => sections.find((s) => s.id === id)).filter((s): s is Section => !!s && s.items.length > 0);
 
-export const items: Item[] = seeds.map((s) => {
-  const { emoji, art, ...rest } = s;
-  const base = catArt[s.categoryId];
-  return {
-    ...rest,
-    slug: s.id,
-    inStock: s.inStock ?? true,
-    art: art ?? { emoji: emoji ?? base.emoji, from: base.from, to: base.to },
-  };
-});
+export const allItems = menu.flatMap((s) => s.items.map((i) => ({ ...i, sectionId: s.id, sectionName: s.name })));
 
-export const offers: Offer[] = [
-  { id: "welcome", title: "₹50 off your first order", description: "New here? Take ₹50 off orders above ₹299.", code: "WELCOME50", type: "FLAT", value: rs(50), minOrder: rs(299), firstOrderOnly: true, tone: "gold" },
-  { id: "chaat-hour", title: "Chaat happy hour, 15% off", description: "Weekdays 4 pm to 6 pm on everything in Chaat Corner.", type: "PERCENT", value: 15, minOrder: 0, categoryIds: ["chaat"], startTime: "16:00", endTime: "18:00", tone: "toast" },
-  { id: "brownie-b2g1", title: "Buy 2 brownies, get 1 free", description: "Mix and match any brownies from Desserts.", type: "BUY_X_GET_Y", value: 0, buyQty: 2, getQty: 1, minOrder: 0, itemIds: ["brownie", "sizzling-brownie"], tone: "choc" },
-  { id: "bday", title: "10% off birthday cakes", description: "Use BDAY10 on any celebration cake, up to ₹150 off.", code: "BDAY10", type: "PERCENT", value: 10, maxDiscount: rs(150), minOrder: 0, categoryIds: ["cakes"], tone: "gold" },
-  { id: "free-del", title: "Free delivery above ₹499", description: "Within 8 km of the shop, every day.", type: "FREE_DELIVERY", value: 0, minOrder: rs(499), tone: "choc" },
-];
-
-export const banners = [
-  { id: "b1", title: "Fresh out of the oven", subtitle: "Puffs every hour from 11 am", href: "/menu/#bakes", itemId: "chicken-puff" },
-  { id: "b2", title: "Chaat Corner opens at 4", subtitle: "15% off till 6 pm on weekdays", href: "/chaat/", itemId: "pani-puri" },
-  { id: "b3", title: "Cakes for every celebration", subtitle: "Order 24 hours ahead, eggless on request", href: "/desserts/#cakes", itemId: "black-forest" },
-];
-
-export const itemById = (id: string) => items.find((i) => i.id === id);
-export const categoryById = (id: string) => categories.find((c) => c.id === id);
-export const addonGroupById = (id: string) => addonGroups.find((g) => g.id === id);
+export const fromPrice = (i: MenuItem) => i.price ?? Math.min(...(i.sizes ?? []).map((s) => s.price));

@@ -3,21 +3,18 @@
 Zero-commission ordering website for **Baker's Mansion (Bakes & Fries), Selaiyur, Chennai**.
 
 - **Live preview:** https://jsoumyanarayanan.github.io/bakers_mansion/
-- **Status:** design preview with a **sample menu**. No Google sign-in, Sheets, Drive or Telegram yet: orders are saved on the phone only, and the order page has "preview controls" to act as the shop and rider.
+- **Status:** static owner demo. Printed menu at printed prices (Chat and Fresh Cream Cake loaded; remaining printed sections to be added from the menu PDF). Orders go to WhatsApp; no cart, checkout or sign-in.
 
-## Look and feel
+## What the demo shows
 
-| Area | Inspiration |
-| --- | --- |
-| Landing page | Netflix: full-screen rotating hero, Top 10 row with giant numerals, horizontal rows per category |
-| Menu, cart, checkout | Swiggy: sticky categories, filter chips, ADD button on the photo, sticky "View cart" bar, floating Menu button |
-| Theme | The logo's chocolate and gold, with a warm "golden kitchen" light |
+- Home: logo, "We Love to Bake · Serving since 2010", Open now status, Call / WhatsApp / Order on WhatsApp / Directions, and both branches.
+- Menu: printed sections in book order, printed prices, pure vegetarian. Tapping an item opens a WhatsApp order sheet.
+- Custom cakes: printed flavours, ½ kg and 1 kg, printed extras, request on WhatsApp (dates as dd/mm/yyyy). Advance notice is "[to be confirmed]".
+- About: story, both branches, both phones, email, hours, delivery terms, See reviews on Google.
 
-Mobile-first throughout: designed at 360 px, bottom tab bar, 44 px touch targets, bottom sheets, safe-area aware, installable as an app (PWA).
+Style: cream, chocolate and gold everywhere; the dark kitchen look is used only for the home hero. Mobile-first, every control at least 44 px.
 
-## Pages
-
-`/` landing · `/menu` · `/chaat` · `/desserts` · `/item?s=slug` · `/search` · `/cart` · `/checkout` · `/order?id=` · `/offers` · `/bestsellers` · `/reviews` · `/account` · `/custom-cake` · `/about`
+The earlier ordering preview (cart, checkout, UPI QR, tracking) is kept in `archive/ordering-preview/` for a later phase and is not built.
 
 ## How it runs (₹0)
 
@@ -31,6 +28,6 @@ npm install
 npm run dev        # http://localhost:3000
 ```
 
-## Editing the sample menu
+## Editing the menu
 
-Everything is in `src/data/menu.ts` (prices in paise, GST-inclusive). Real photos will come from a Google Drive folder; until then each dish shows a warm poster with its emoji.
+Everything is in `src/data/menu.ts`: business facts, branches, and the printed sections with rupee prices as printed. Only add items that are in the printed menu.

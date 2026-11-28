@@ -1,53 +1,55 @@
-import Link from "next/link";
-import { Clock, MapPin, MessageCircle, Phone } from "lucide-react";
+import type { Metadata } from "next";
+import { Leaf, MessageCircle, Phone, Star, Mail } from "lucide-react";
 import { PageShell } from "@/components/Chrome";
-import { settings } from "@/data/menu";
+import Branches from "@/components/Branches";
+import { EMAIL, GOOGLE_LISTING, ORDER_TEXT, PHONE_ALT, PHONE_MAIN, settings, waLink } from "@/data/menu";
 
-export const metadata = { title: "About & contact" };
+export const metadata: Metadata = {
+  title: "About & contact",
+  description: "Baker's Mansion: locally crafted food and cakes, serving since 2010. Branches in Mappedu, Tambaram and Aalapakkam, New Perungalathur. Phones, email, hours, delivery and directions.",
+};
 
-const POLICIES = [
-  { id: "terms", title: "Terms of use", body: "Orders are accepted subject to availability. Prices include GST. Delivery times are estimates. The shop may call to confirm orders beyond the usual delivery area, or cancel them." },
-  { id: "privacy", title: "Privacy", body: "We collect your name, phone, email and delivery address only to deliver your order and, if you choose, send birthday reminders. You can ask us to delete your account at any time." },
-  { id: "refunds", title: "Refunds and cancellations", body: "You can cancel before the kitchen accepts the order. Cakes are made to order and paid in advance; cancellations within 24 hours of the delivery time are not refundable. Refunds for paid orders go back to the same UPI account within 3 working days." },
-  { id: "delivery", title: "Delivery", body: "Our own riders deliver within about 8 km of the shop. Delivery fees depend on distance and are shown before you pay. Free delivery above the amount shown in the cart." },
+const d = settings.delivery;
+const NOTES = [
+  { title: "Hours", body: "Both branches are open 11 am to 9 pm, all seven days." },
+  { title: "Delivery", body: `Our own riders deliver within ${d.radiusKm} km of each shop. Fees: ₹${d.slabs[0].fee} up to ${d.slabs[0].uptoKm} km, ₹${d.slabs[1].fee} up to ${d.slabs[1].uptoKm} km, ₹${d.slabs[2].fee} up to ${d.slabs[2].uptoKm} km, ₹${d.beyond} beyond. Free above ₹${d.freeAbove}. Minimum order ₹${d.minOrder}.` },
+  { title: "Ordering", body: "Order by WhatsApp or phone. Prices on this site are the prices printed in our shop menu." },
+  { title: "Custom cakes", body: `Send a request on WhatsApp from the Custom cakes page. Advance notice: ${settings.cakeNotice}.` },
 ];
+
+const btn = "inline-flex h-12 items-center justify-center gap-2 rounded-xl px-4 font-bold";
 
 export default function About() {
   return (
     <PageShell>
-      <div className="kitchen-light grain px-4 py-12 text-center text-white">
-        <h1 className="font-display text-4xl font-extrabold text-gold-leaf sm:text-5xl">Baker&apos;s Mansion</h1>
-        <p className="mt-1 text-lg italic text-gold-200/90">{settings.promise}</p>
-        <p className="mx-auto mt-3 max-w-lg text-white/75">A neighbourhood bakery in Selaiyur since 2019. Puffs every hour, cakes to order, and golden fries all day.</p>
-      </div>
-      <div className="mx-auto grid max-w-3xl gap-4 px-4 pt-6 sm:grid-cols-2">
-        <div className="space-y-3 rounded-2xl bg-white p-5 shadow-card ring-1 ring-crust text-sm">
-          <p className="flex gap-3"><MapPin className="h-5 w-5 shrink-0 text-toast" />{settings.address}</p>
-          <p className="flex gap-3"><Clock className="h-5 w-5 text-toast" />Online orders 11 am to 9 pm daily</p>
-          <a className="flex gap-3 font-semibold" href={`tel:${settings.phone.replace(/\s/g, "")}`}><Phone className="h-5 w-5 text-toast" />{settings.phone}</a>
-          <a className="flex gap-3 font-semibold" href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noreferrer"><MessageCircle className="h-5 w-5 text-veg" />Chat on WhatsApp</a>
-          <p className="text-choc-500">{settings.fssai} · {settings.gstin}</p>
+      <section className="mx-auto max-w-3xl px-4 pt-8">
+        <p className="text-xs font-bold uppercase tracking-[0.3em] text-gold-ink">{settings.coverLine}</p>
+        <h1 className="mt-2 font-display text-4xl font-extrabold text-choc-700 sm:text-5xl">About Baker&apos;s Mansion</h1>
+        <p className="mt-1 text-lg italic text-gold-ink">{settings.promise}</p>
+        <p className="mt-4 text-[17px] leading-relaxed text-choc-600">
+          {settings.story} Our two shops in Mappedu, Tambaram and Aalapakkam, New Perungalathur serve chaat, sandwiches and toasties, fries, veg burgers, pizza, milkshakes, juices and ice cream, with a full counter of fresh cream cakes.
+        </p>
+        <p className="mt-3 flex items-center gap-2 font-semibold text-veg"><Leaf className="h-5 w-5" /> Pure vegetarian</p>
+        <div className="mt-5 grid gap-2 sm:grid-cols-2">
+          <a href={PHONE_MAIN.tel} className={`${btn} bg-choc-900 text-cream`}><Phone className="h-5 w-5 text-gold-400" /> {PHONE_MAIN.display} (Call / WhatsApp)</a>
+          <a href={PHONE_ALT.tel} className={`${btn} bg-choc-900 text-cream`}><Phone className="h-5 w-5 text-gold-400" /> {PHONE_ALT.display} (Call)</a>
+          <a href={waLink(ORDER_TEXT)} target="_blank" rel="noreferrer" className={`${btn} bg-gold-400 text-choc-900`}><MessageCircle className="h-5 w-5" /> Order on WhatsApp</a>
+          <a href={GOOGLE_LISTING} target="_blank" rel="noreferrer" className={`${btn} border border-crust bg-white text-choc-700`}><Star className="h-5 w-5" /> See reviews on Google</a>
+          <a href={`mailto:${EMAIL}`} className={`${btn} border border-crust bg-white text-[15px] text-choc-700 sm:col-span-2`}><Mail className="h-5 w-5 shrink-0" /> <span className="break-all">{EMAIL}</span></a>
         </div>
-        <a href={`https://www.openstreetmap.org/?mlat=${settings.shop.lat}&mlon=${settings.shop.lng}#map=17/${settings.shop.lat}/${settings.shop.lng}`} target="_blank" rel="noreferrer" className="grid place-items-center rounded-2xl bg-choc-700 p-5 text-center text-gold-200 shadow-card">
-          <MapPin className="h-10 w-10 text-gold-400" />
-          <span className="mt-2 font-display text-lg font-bold">Open in maps</span>
-          <span className="text-sm text-white/60">JB Complex, Selaiyur</span>
-        </a>
-      </div>
-      <div id="policies" className="mx-auto max-w-3xl scroll-mt-24 px-4 pt-8">
-        <h2 className="font-display text-2xl font-extrabold">Policies</h2>
-        <p className="text-xs text-choc-500">Draft wording for the owner to review.</p>
-        <div className="mt-3 space-y-3">
-          {POLICIES.map((p) => (
-            <details key={p.id} id={p.id} className="rounded-2xl bg-white p-4 shadow-card ring-1 ring-crust">
-              <summary className="cursor-pointer font-semibold">{p.title}</summary>
-              <p className="mt-2 text-sm leading-relaxed text-choc-600">{p.body}</p>
-            </details>
+      </section>
+      <Branches id="shops" />
+      <section className="mx-auto max-w-3xl px-4" aria-labelledby="good-h">
+        <h2 id="good-h" className="font-display text-2xl font-extrabold text-choc-700">Good to know</h2>
+        <dl className="mt-3 divide-y divide-crust rounded-2xl bg-white shadow-card ring-1 ring-crust">
+          {NOTES.map((n) => (
+            <div key={n.title} className="p-4">
+              <dt className="font-semibold text-choc-700">{n.title}</dt>
+              <dd className="mt-1 text-[15px] leading-relaxed text-choc-600">{n.body}</dd>
+            </div>
           ))}
-        </div>
-        <p className="mt-6 text-sm"><Link href="/menu/" className="font-semibold text-toast">Back to the menu →</Link></p>
-        <div className="h-24" />
-      </div>
+        </dl>
+      </section>
     </PageShell>
   );
 }
