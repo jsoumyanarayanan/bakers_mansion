@@ -1,0 +1,14 @@
+{
+  "name": "Baker's Mansion",
+  "short_name": "Baker's Mansion",
+  "description": "Order bakes, fries, chaat and cakes from Baker's Mansion, Selaiyur",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1c0e07",
+  "theme_color": "#1c0e07",
+  "icons": [
+    { "src": "brand/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "brand/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

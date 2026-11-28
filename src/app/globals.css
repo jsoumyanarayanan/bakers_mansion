@@ -1,0 +1,140 @@
+@import "tailwindcss";
+
+/* Baker's Mansion "golden kitchen" theme: chocolate wood, brass and warm gold light on cream. */
+@theme {
+  --color-choc-950: #120904;
+  --color-choc-900: #1c0e07;
+  --color-choc-800: #2a150b;
+  --color-choc-700: #3b1e12;
+  --color-choc-600: #5a3220;
+  --color-choc-500: #7a4a31;
+  --color-gold-200: #ffe7a3;
+  --color-gold-300: #ffd75e;
+  --color-gold-400: #f7b500;
+  --color-gold-500: #e3a200;
+  --color-gold-600: #b98200;
+  --color-brass: #c99a2e;
+  --color-toast: #ee8a1a;
+  --color-cream: #fff8ec;
+  --color-cream-2: #fbefd9;
+  --color-crust: #e9d6b8;
+  --color-veg: #1e8e3e;
+  --color-nonveg: #c62828;
+  --color-egg: #d97706;
+
+  --font-display: "Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --shadow-card: 0 1px 2px rgb(59 30 18 / 0.06), 0 4px 14px rgb(59 30 18 / 0.08);
+  --shadow-glow: 0 0 0 1px rgb(247 181 0 / 0.35), 0 10px 40px rgb(247 181 0 / 0.18);
+}
+
+:root {
+  color-scheme: light;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-choc-700);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Gold leaf text like the logo lettering */
+.text-gold-leaf {
+  background: linear-gradient(180deg, #ffe58a 0%, #f7b500 45%, #d98a00 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Warm overhead light, like the shop's golden interior */
+.kitchen-light {
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgb(247 181 0 / 0.22) 0%, transparent 55%),
+    radial-gradient(60% 50% at 100% 0%, rgb(238 138 26 / 0.12) 0%, transparent 60%),
+    linear-gradient(180deg, #1c0e07 0%, #120904 100%);
+}
+
+/* Fine brass rule */
+.brass-rule {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-brass), transparent);
+}
+
+/* Subtle wheat/wood grain pattern for dark panels */
+.grain {
+  background-image:
+    repeating-linear-gradient(115deg, rgb(255 255 255 / 0.018) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(25deg, rgb(0 0 0 / 0.12) 0 1px, transparent 1px 7px);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.pb-safe {
+  padding-bottom: calc(var(--safe-bottom) + 0.5rem);
+}
+
+/* Top-10 outlined numerals, Netflix style */
+.rank-numeral {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 0.8;
+  color: #120904;
+  -webkit-text-stroke: 3px #f7b500;
+  paint-order: stroke fill;
+  letter-spacing: -0.06em;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+.skeleton {
+  background: linear-gradient(90deg, #f3e6cf 25%, #fbf3e4 37%, #f3e6cf 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-gold-400);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Leaflet map container */
+.leaflet-container {
+  font-family: var(--font-sans);
+  border-radius: 14px;
+}
