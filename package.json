@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "menu:export": "tsx scripts/export-menu.ts",
+    "menu:check": "tsx scripts/check-menu.ts"
   },
   "dependencies": {
     "clsx": "^2.1.1",

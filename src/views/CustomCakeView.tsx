@@ -3,13 +3,15 @@
 import { useMemo, useState } from "react";
 import { Cake, MessageCircle } from "lucide-react";
 import { PageShell } from "@/components/Chrome";
-import { cakeExtras, menu, settings, waLink } from "@/data/menu";
+import { cakeExtras, settings, waLink } from "@/data/menu";
+import { useMenu } from "@/lib/menu-context";
 import { dmy, rupees, cx } from "@/lib/format";
 
 const field = "mt-1 h-12 w-full rounded-xl border border-crust bg-white px-3 text-[16px] text-choc-700 outline-none focus:border-gold-400";
 
 export default function CustomCakeView() {
-  const flavours = useMemo(() => menu.find((s) => s.id === "cakes")?.items ?? [], []);
+  const { menu } = useMenu();
+  const flavours = useMemo(() => menu.find((s) => s.id === "cakes")?.items ?? [], [menu]);
   const [f, setF] = useState({ name: "", phone: "", occasion: "Birthday", flavour: flavours[0]?.id ?? "", size: "½ kg", message: "", date: "", note: "" });
   const [extras, setExtras] = useState<string[]>([]);
   const set = (k: keyof typeof f, v: string) => setF((x) => ({ ...x, [k]: v }));

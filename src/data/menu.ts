@@ -6,7 +6,7 @@
  */
 
 export type Size = { label: string; price: number };
-export type MenuItem = { id: string; name: string; price?: number; sizes?: Size[]; note?: string };
+export type MenuItem = { id: string; name: string; price?: number; sizes?: Size[]; note?: string; group?: string };
 export type Section = { id: string; name: string; printedName?: string; blurb?: string; items: MenuItem[] };
 
 const slug = (s: string) =>
@@ -90,11 +90,23 @@ export const cakeExtras = [
   { id: "photo", name: "Photo cake", price: "₹250 extra per A4 sheet" },
 ];
 
-const items = (list: [string, number, string?][]): MenuItem[] => list.map(([name, price, note]) => ({ id: slug(name), name, price, note }));
+type Row = [name: string, price: number, note?: string];
+const items = (list: Row[], group?: string): MenuItem[] => list.map(([name, price, note]) => ({ id: slug(name), name, price, note, group }));
 const cakes = (list: [string, number, number][]): MenuItem[] =>
   list.map(([name, half, one]) => ({ id: slug(name), name, sizes: [{ label: "½ kg", price: half }, { label: "1 kg", price: one }] }));
+/** Some names repeat inside one printed section; keep both, with unique ids. */
+const uniq = (list: MenuItem[]): MenuItem[] => {
+  const seen: Record<string, number> = {};
+  return list.map((i) => {
+    seen[i.id] = (seen[i.id] ?? 0) + 1;
+    return seen[i.id] > 1 ? { ...i, id: `${i.id}-${seen[i.id]}` } : i;
+  });
+};
 
-/** Printed sections, in book order. */
+/**
+ * The printed menu (11 pages, "New menu 1.pdf"), section by section, in book order.
+ * Two-column printed lists are read left column first, then right column.
+ */
 export const sections: Section[] = [
   {
     id: "chaat",
@@ -125,6 +137,231 @@ export const sections: Section[] = [
       ["Paneer Sev Puri", 65],
       ["Paneer Papdi Chat", 65],
       ["Pav Bhaji", 65],
+    ]),
+  },
+  {
+    id: "sandwich",
+    name: "Sandwich",
+    items: uniq([
+      ...items(
+        [
+          ["Cheese Sandwich", 50],
+          ["Veg Sandwich", 60],
+          ["Chilli Cheese Toast", 60],
+          ["Veg Mayonnaise", 60],
+          ["Veg Cheese Sandwich", 65],
+          ["Butter Masala Sandwich", 65],
+          ["Mint Mayonnaise Veg", 65],
+          ["Chilli Cheese Toast", 65],
+          ["Veg Grilled BBQ", 75],
+          ["Schezwan veg", 75],
+          ["Family Spl Veg", 75],
+          ["Crispy Veg", 95],
+        ],
+        "Veg",
+      ),
+      ...items(
+        [
+          ["Mushroom Sandwich", 75],
+          ["Hot & Spicy Mushroom", 75],
+          ["Spicy Mayo Mushroom", 75],
+          ["Schezwan Mushroom", 75],
+        ],
+        "Mushroom",
+      ),
+      ...items(
+        [
+          ["Corn Cheese Sandwich", 70],
+          ["Yummy / Mayo Corn", 75],
+          ["Spicy Mayo Corn", 75],
+          ["Butter Masala Corn", 75],
+          ["Schezwan Corn", 75],
+          ["Hot & Spicy Corn", 75],
+        ],
+        "Corn",
+      ),
+      ...items(
+        [
+          ["Fresh Paneer/Mayo Paneer", 75],
+          ["Spicy Mayo/Chilly Paneer", 75],
+          ["Paneer Butter Masala", 75],
+          ["Schezwan paneer", 75],
+          ["Hot & Sweet Paneer", 75],
+        ],
+        "Paneer",
+      ),
+    ]),
+  },
+  {
+    id: "chocolate",
+    name: "Chocolate",
+    blurb: "Sweet sandwiches",
+    items: items([
+      ["Bread Jam Toast", 50],
+      ["Blackforest/Whiteforest", 65],
+      ["Choco Strawberry", 75],
+      ["Choco Mango", 75],
+      ["Mixed Chocolate", 75],
+      ["Dry Fruit Chocolate", 95],
+    ]),
+  },
+  {
+    id: "club-sandwich",
+    name: "Club Sandwich",
+    items: items([
+      ["3 layered club", 110],
+      ["Mexican Club", 120],
+      ["Chocolate Club", 130],
+    ]),
+  },
+  {
+    id: "out-of-the-book",
+    name: "Out of the Book",
+    items: items([
+      ["Icecream Sandwich", 80],
+      ["Murukku Sandwich", 80],
+      ["Samosa Sandwich", 80],
+      ["Aloo Bhujia", 80],
+    ]),
+  },
+  {
+    id: "pizza-sandwich",
+    name: "Pizza Sandwich",
+    items: items([
+      ["Veg", 85],
+      ["Paneer", 90],
+      ["Sweet corn", 90],
+      ["Mushroom", 90],
+      ["Grilled Mexican Toast", 95],
+      ["Tandoori Cheese", 95],
+    ]),
+  },
+  {
+    id: "toasty",
+    name: "Toasty",
+    items: items([
+      ["Veg", 90],
+      ["Corn", 95],
+      ["Paneer", 95],
+      ["Mushroom", 95],
+      ["Bakers Mansion Spl", 110],
+    ]),
+  },
+  {
+    id: "fries",
+    name: "Fries",
+    items: items([
+      ["Plain Fries Salted", 65],
+      ["Salt & Pepper Fries", 70],
+      ["Masala Fries", 75],
+      ["Cheese Fries", 85],
+      ["Hot & Spicy Fries", 85],
+      ["Bakers Mansion Spl", 90],
+    ]),
+  },
+  {
+    id: "quick-bites",
+    name: "Quick Bites",
+    items: items([
+      ["Smilies", 70],
+      ["Veg nuggets", 75],
+      ["Veg Fingers", 75],
+      ["Veg Popcorn", 75],
+      ["Potato Wedges", 75],
+      ["Corn Nuggets", 75],
+    ]),
+  },
+  {
+    id: "burger",
+    name: "Burger",
+    items: items([
+      ["Crispy Veg Burger", 90],
+      ["Veg Supreme Burger", 100],
+      ["Hot Flamming Burger", 110],
+      ["Veg Chilli Cheese", 110],
+      ["Zinger Paneer Burger", 130],
+      ["Bakers Mansion Spl", 130],
+      ["Cheesy Juicy Burger", 140],
+      ["King Veg Burger", 150],
+    ]),
+  },
+  {
+    id: "pizza",
+    name: "Pizza",
+    items: items([
+      ["Margherita", 130],
+      ["Desi Mushroom", 140],
+      ["Desi Paneer", 140],
+      ["Farmhouse", 140],
+      ["Veg Overloaded", 140],
+      ["Veg Paradise", 140],
+      ["Cheese n Corn", 140],
+      ["Peppy Paneer", 150],
+    ]),
+  },
+  {
+    id: "milk-shake",
+    name: "Milk Shake",
+    items: items([
+      ["Fig", 50],
+      ["Pomegranate", 60],
+      ["Apple", 75],
+      ["Black Currant", 80],
+      ["Mango", 80],
+      ["Strawberry", 80],
+      ["Vanilla", 80],
+      ["Butterscotch", 80],
+      ["Banana", 80],
+      ["Choco Banana", 85],
+      ["Cold Coffee", 85],
+      ["Chocolate", 85],
+      ["Oreo Shake", 90],
+      ["Kitkat Shake", 100],
+    ]),
+  },
+  {
+    id: "lassi",
+    name: "Lassi",
+    items: items([
+      ["Sweet Lassi", 45],
+      ["Strawberry Lassi", 50],
+      ["Mango Lassi", 50],
+    ]),
+  },
+  {
+    id: "mocktails",
+    name: "Mocktails",
+    items: items([
+      ["Orange", 60],
+      ["Mango", 60],
+      ["Litchi", 60],
+      ["Strawberry", 60],
+      ["Pineapple", 60],
+      ["Grape", 50],
+      ["Mojito", 65],
+      ["Blue Curacao", 70],
+      ["kiwi", 70],
+      ["Green Apple", 70],
+      ["Pina Colada", 70],
+    ]),
+  },
+  {
+    id: "fresh-juice",
+    name: "Fresh Juice",
+    items: items([
+      ["Lemon", 30],
+      ["Lemon Soda", 35],
+      ["Lemon Mint", 40],
+      ["Lemon Grape", 40],
+      ["Ginger Lemon", 40],
+      ["Watermelon", 45],
+      ["Pineapple", 45],
+      ["Mosambi", 45],
+      ["Orange", 50],
+      ["Carrot", 55],
+      ["Fig", 55],
+      ["Pomegranate", 65],
+      ["Apple", 75],
     ]),
   },
   {
@@ -174,6 +411,45 @@ export const sections: Section[] = [
       ["Rosemilk Cake", 500, 900],
       ["Triple Berry Cake", 450, 850],
       ["Royal Butterscotch", 600, 1100],
+    ]),
+  },
+  {
+    id: "ice-cream",
+    name: "Ice-Cream on Scoop",
+    items: items([
+      ["Vanilla", 109],
+      ["Mango", 109],
+      ["Strawberry", 109],
+      ["Butter scotch", 109],
+      ["Black currant", 119],
+      ["Chocolate", 129],
+    ]),
+  },
+  {
+    id: "desserts",
+    name: "Desserts",
+    items: items([
+      ["Fried Icecream", 60],
+      ["Croissant Chocolate Dip", 90],
+      ["Brownie with Icecream", 110],
+      ["Sizzling Brownie", 160],
+    ]),
+  },
+  {
+    id: "beverages",
+    name: "Beverages",
+    blurb: "Hot drinks",
+    items: items([
+      ["Tea", 12],
+      ["Coffee", 17],
+      ["Filter coffee", 25],
+      ["Spl tea", 20],
+      ["Lemon tea", 17],
+      ["Black tea", 17],
+      ["Milk", 17],
+      ["Badam milk", 17],
+      ["Sukku coffee", 17],
+      ["Green tea", 25],
     ]),
   },
 ];

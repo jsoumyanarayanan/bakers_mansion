@@ -3,7 +3,7 @@
 Zero-commission ordering website for **Baker's Mansion (Bakes & Fries), Selaiyur, Chennai**.
 
 - **Live preview:** https://jsoumyanarayanan.github.io/bakers_mansion/
-- **Status:** static owner demo. Printed menu at printed prices (Chat and Fresh Cream Cake loaded; remaining printed sections to be added from the menu PDF). Orders go to WhatsApp; no cart, checkout or sign-in.
+- **Status:** static owner demo with the full printed menu (19 sections, 206 items) at printed prices. Orders go to WhatsApp; no cart, checkout or sign-in.
 
 ## What the demo shows
 
@@ -30,4 +30,6 @@ npm run dev        # http://localhost:3000
 
 ## Editing the menu
 
-Everything is in `src/data/menu.ts`: business facts, branches, and the printed sections with rupee prices as printed. Only add items that are in the printed menu.
+- Built-in menu: `src/data/menu.ts` (printed sections, rupee prices as printed). Only add items that are in the printed menu.
+- Live menu: set the `MENU_SOURCE` repository variable to a published Google Sheet CSV (or a database URL) and the site reads prices and availability from it, falling back to the built-in menu. Template: `data/menu-sheet.csv`. Steps: `docs/DYNAMIC-MENU.md`.
+- `npm run menu:check` verifies the menu round-trips through the sheet format; `npm run menu:export` regenerates the template.

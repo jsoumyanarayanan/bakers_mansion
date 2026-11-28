@@ -4,9 +4,9 @@ import Link from "next/link";
 import { ArrowRight, Cake, MessageCircle, Navigation, Phone } from "lucide-react";
 import { Logo, PageShell, StatusPill } from "@/components/Chrome";
 import Branches from "@/components/Branches";
-import { ItemCard } from "@/components/Menu";
-import { ORDER_TEXT, PHONE_MAIN, cakeExtras, menu, settings, waLink } from "@/data/menu";
-import { rupees } from "@/lib/format";
+import { ORDER_TEXT, PHONE_MAIN, cakeExtras, fromPrice, settings, waLink } from "@/data/menu";
+import { useMenu } from "@/lib/menu-context";
+import { asset, rupees } from "@/lib/format";
 
 const heroBtn = "inline-flex h-12 items-center justify-center gap-2 rounded-xl px-4 text-[15px] font-bold transition active:scale-[0.98]";
 
@@ -36,36 +36,35 @@ function Hero() {
 }
 
 function MenuPreview() {
+  const { menu } = useMenu();
   return (
     <section className="mx-auto max-w-6xl px-4 py-6 sm:px-8" aria-labelledby="menu-h">
       <div className="flex items-end justify-between gap-3">
         <div>
-          <h2 id="menu-h" className="font-display text-2xl font-extrabold text-choc-700 sm:text-3xl">From our menu</h2>
+          <h2 id="menu-h" className="font-display text-2xl font-extrabold text-choc-700 sm:text-3xl">Our menu</h2>
           <p className="text-choc-600">Pure vegetarian. Prices as printed in the shop. Tap any item to order on WhatsApp.</p>
         </div>
         <Link href="/menu/" className="hidden h-11 items-center gap-1 rounded-xl px-3 font-bold text-toast-ink hover:bg-cream-2 sm:inline-flex">Full menu <ArrowRight className="h-4 w-4" /></Link>
       </div>
-      <div className="mt-5 space-y-6">
+      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {menu.map((s) => (
-          <div key={s.id}>
-            <div className="flex items-baseline justify-between">
-              <h3 className="font-display text-lg font-bold text-choc-700">{s.name}</h3>
-              <Link href={`/menu/#${s.id}`} className="flex h-11 items-center text-sm font-semibold text-toast-ink">See all {s.items.length} <ArrowRight className="ml-1 h-4 w-4" /></Link>
-            </div>
-            <div className="no-scrollbar -mx-4 mt-1 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-4">
-              {s.items.slice(0, 4).map((i) => (
-                <ItemCard key={i.id} item={i} sectionId={s.id} sectionName={s.name} className="w-56 shrink-0 snap-start sm:w-auto" />
-              ))}
-            </div>
-          </div>
+          <Link key={s.id} href={`/menu/#${s.id}`} className="group relative flex min-h-28 flex-col justify-between overflow-hidden rounded-2xl bg-white p-4 shadow-card ring-1 ring-crust transition hover:ring-gold-400">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={asset("/brand/logo.webp")} alt="" aria-hidden className="pointer-events-none absolute -bottom-5 -right-5 h-20 w-20 rounded-3xl opacity-[0.07]" />
+            <span className="font-display text-lg font-bold leading-tight text-choc-700">{s.name}</span>
+            <span className="mt-2 text-sm text-choc-600">
+              {s.items.length} items · from {rupees(Math.min(...s.items.map(fromPrice)))}
+            </span>
+          </Link>
         ))}
       </div>
-      <Link href="/menu/" className="mt-6 flex h-12 items-center justify-center rounded-xl bg-choc-900 font-bold text-cream sm:hidden">See the full menu</Link>
+      <Link href="/menu/" className="mt-5 flex h-12 items-center justify-center rounded-xl bg-choc-900 font-bold text-cream sm:hidden">See the full menu</Link>
     </section>
   );
 }
 
 function CakeBand() {
+  const { menu } = useMenu();
   const cakes = menu.find((s) => s.id === "cakes");
   const from = cakes ? Math.min(...cakes.items.map((i) => i.sizes![0].price)) : 0;
   return (

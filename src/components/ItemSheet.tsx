@@ -3,13 +3,15 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { MessageCircle, Minus, Plus, X } from "lucide-react";
-import { cakeExtras, menu, settings, waLink } from "@/data/menu";
+import { cakeExtras, settings, waLink } from "@/data/menu";
+import { useMenu } from "@/lib/menu-context";
 import { useSheet } from "@/lib/sheet";
 import { asset, rupees, cx } from "@/lib/format";
 
 /** Tap any item: choose size and quantity, then send the order line on WhatsApp. No cart. */
 export default function ItemSheet() {
   const { open, setOpen } = useSheet();
+  const { menu } = useMenu();
   const [sectionId, itemId] = open ? open.split("/") : [];
   const section = menu.find((s) => s.id === sectionId);
   const item = section?.items.find((i) => i.id === itemId);
@@ -37,7 +39,7 @@ export default function ItemSheet() {
   }, [item, setOpen]);
 
   const price = item ? (item.sizes ? item.sizes[size].price : item.price!) : 0;
-  const line = item ? `${qty} × ${item.name}${item.sizes ? ` (${item.sizes[size].label})` : ""}${item.note ? ` [${item.note}]` : ""} at ${rupees(price)} each` : "";
+  const line = item ? `${qty} × ${section && !item.name.toLowerCase().includes(section.name.toLowerCase().split(" ")[0]) ? `${section.name}: ` : ""}${item.name}${item.sizes ? ` (${item.sizes[size].label})` : ""}${item.note ? ` [${item.note}]` : ""} at ${rupees(price)} each` : "";
   const message = `Hi Baker's Mansion, I would like to order:\n${line}${note.trim() ? `\nNote: ${note.trim()}` : ""}\n\nMy name and address:`;
 
   return (

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { SheetProvider } from "@/lib/sheet";
+import { MenuProvider } from "@/lib/menu-context";
 import ItemSheet from "@/components/ItemSheet";
 import { EMAIL, GOOGLE_LISTING, PHONE_ALT, PHONE_MAIN, branches } from "@/data/menu";
 import "./globals.css";
@@ -75,10 +76,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </head>
       <body>
-        <SheetProvider>
-          {children}
-          <ItemSheet />
-        </SheetProvider>
+        <MenuProvider>
+          <SheetProvider>
+            {children}
+            <ItemSheet />
+          </SheetProvider>
+        </MenuProvider>
       </body>
     </html>
   );

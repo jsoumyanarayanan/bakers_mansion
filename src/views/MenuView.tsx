@@ -4,10 +4,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Bike, Clock, Leaf, MapPin, Search, X } from "lucide-react";
 import { PageShell, StatusPill } from "@/components/Chrome";
 import { MenuRow } from "@/components/Menu";
-import { cakeExtras, menu, settings } from "@/data/menu";
+import { cakeExtras, settings } from "@/data/menu";
+import { useMenu } from "@/lib/menu-context";
 import { cx } from "@/lib/format";
 
 export default function MenuView() {
+  const { menu } = useMenu();
   const [q, setQ] = useState("");
   const [active, setActive] = useState(menu[0]?.id);
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -16,7 +18,7 @@ export default function MenuView() {
   const shown = useMemo(() => {
     const n = q.trim().toLowerCase();
     return menu.map((s) => ({ ...s, items: n ? s.items.filter((i) => i.name.toLowerCase().includes(n)) : s.items })).filter((s) => s.items.length);
-  }, [q]);
+  }, [q, menu]);
 
   useEffect(() => {
     const obs = new IntersectionObserver(
@@ -103,7 +105,14 @@ export default function MenuView() {
               {s.name} <span className="font-sans text-sm font-medium text-choc-500">({s.items.length})</span>
             </h2>
             {s.blurb && <p className="text-sm text-choc-600">{s.blurb}</p>}
-            <div className="mt-1">{s.items.map((i) => <MenuRow key={i.id} item={i} sectionId={s.id} />)}</div>
+            <div className="mt-1">
+              {s.items.map((i, k) => (
+                <div key={i.id}>
+                  {i.group && i.group !== s.items[k - 1]?.group && <h3 className="mt-4 text-xs font-bold uppercase tracking-[0.2em] text-gold-ink">{i.group}</h3>}
+                  <MenuRow item={i} sectionId={s.id} />
+                </div>
+              ))}
+            </div>
             {s.id === "cakes" && !q && (
               <div className="mt-3 rounded-2xl bg-white p-4 text-sm text-choc-600 shadow-card ring-1 ring-crust">
                 <p className="font-display text-base font-bold text-choc-700">Cake extras</p>

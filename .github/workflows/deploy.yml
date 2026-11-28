@@ -22,9 +22,12 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run menu:check
       - run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}
+          # Optional: published Google Sheet CSV (or database JSON) URL. Set it in Settings > Secrets and variables > Actions > Variables.
+          NEXT_PUBLIC_MENU_SOURCE: ${{ vars.MENU_SOURCE }}
       - name: Publish to gh-pages branch
         run: |
           cd out

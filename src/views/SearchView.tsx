@@ -4,18 +4,20 @@ import { useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
 import { PageShell } from "@/components/Chrome";
 import { MenuRow } from "@/components/Menu";
-import { allItems } from "@/data/menu";
+import { useMenu } from "@/lib/menu-context";
 
-const SUGGEST = ["Pani Puri", "Pav Bhaji", "Paneer", "Black forest", "Red Velvet", "Choco Truffle"].filter((s) => allItems.some((i) => i.name.toLowerCase().includes(s.toLowerCase())));
+const WANT = ["Pani Puri", "Pav Bhaji", "Paneer", "Pizza", "Fries", "Milk Shake", "Mojito", "Red Velvet"];
 
 export default function SearchView() {
+  const { allItems } = useMenu();
+  const SUGGEST = WANT.filter((s) => allItems.some((i) => `${i.name} ${i.sectionName}`.toLowerCase().includes(s.toLowerCase())));
   const [q, setQ] = useState("");
   const results = useMemo(() => {
     const n = q.trim().toLowerCase();
     if (!n) return [];
     const words = n.split(/\s+/);
-    return allItems.filter((i) => words.every((w) => `${i.name} ${i.sectionName} ${i.note ?? ""}`.toLowerCase().includes(w)));
-  }, [q]);
+    return allItems.filter((i) => words.every((w) => `${i.name} ${i.sectionName} ${i.group ?? ""} ${i.note ?? ""}`.toLowerCase().includes(w)));
+  }, [q, allItems]);
 
   return (
     <PageShell>
