@@ -1,0 +1,23 @@
+{
+  "name": "Baker's Mansion",
+  "short_name": "Baker's Mansion",
+  "description": "Baker's Mansion: fully vegetarian caf\u00e9-bakery in Tambaram and New Perungalathur since 2010",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff8ec",
+  "theme_color": "#1c0e07",
+  "icons": [
+    {
+      "src": "brand/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "brand/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
