@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import SectionPhoto from "@/components/SectionPhoto";
 import { ArrowRight, Cake, MessageCircle, Navigation, Phone } from "lucide-react";
 import { Logo, PageShell, StatusPill } from "@/components/Chrome";
 import Branches from "@/components/Branches";
 import { ORDER_TEXT, PHONE_MAIN, cakeExtras, fromPrice, settings, waLink } from "@/data/menu";
 import { useMenu } from "@/lib/menu-context";
-import { asset, rupees } from "@/lib/format";
+import { rupees } from "@/lib/format";
 
 const heroBtn = "inline-flex h-12 items-center justify-center gap-2 rounded-xl px-4 text-[15px] font-bold transition active:scale-[0.98]";
 
@@ -48,13 +49,14 @@ function MenuPreview() {
       </div>
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {menu.map((s) => (
-          <Link key={s.id} href={`/menu/#${s.id}`} className="group relative flex min-h-28 flex-col justify-between overflow-hidden rounded-2xl bg-white p-4 shadow-card ring-1 ring-crust transition hover:ring-gold-400">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={asset("/brand/logo.webp")} alt="" aria-hidden className="pointer-events-none absolute -bottom-5 -right-5 h-20 w-20 rounded-3xl opacity-[0.07]" />
-            <span className="font-display text-lg font-bold leading-tight text-choc-700">{s.name}</span>
-            <span className="mt-2 text-sm text-choc-600">
-              {s.items.length} items · from {rupees(Math.min(...s.items.map(fromPrice)))}
-            </span>
+          <Link key={s.id} href={`/menu/#${s.id}`} className="group relative flex flex-col overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-crust transition hover:ring-gold-400">
+            <SectionPhoto sectionId={s.id} ratio={4 / 3} maxWidth={1280} sizes="(min-width:1024px) 280px, (min-width:640px) 33vw, 50vw" className="transition duration-500 group-hover:scale-[1.03]" />
+            <div className="flex flex-1 flex-col justify-between p-3 sm:p-4">
+              <span className="font-display text-base font-bold leading-tight text-choc-700 sm:text-lg">{s.name}</span>
+              <span className="mt-1 text-sm text-choc-600">
+                {s.items.length} items · from {rupees(Math.min(...s.items.map(fromPrice)))}
+              </span>
+            </div>
           </Link>
         ))}
       </div>

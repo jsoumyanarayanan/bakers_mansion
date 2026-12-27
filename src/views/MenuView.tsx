@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Bike, Clock, Leaf, MapPin, Search, X } from "lucide-react";
 import { PageShell, StatusPill } from "@/components/Chrome";
 import { MenuRow } from "@/components/Menu";
+import SectionPhoto from "@/components/SectionPhoto";
 import { cakeExtras, settings } from "@/data/menu";
 import { useMenu } from "@/lib/menu-context";
 import { cx } from "@/lib/format";
@@ -101,6 +102,7 @@ export default function MenuView() {
         )}
         {shown.map((s) => (
           <section key={s.id} id={s.id} className="scroll-mt-36 pt-7" aria-labelledby={`h-${s.id}`}>
+            <SectionPhoto sectionId={s.id} ratio={21 / 9} maxWidth={2560} sizes="(min-width:768px) 736px, calc(100vw - 2rem)" className="mb-3 rounded-2xl ring-1 ring-crust" />
             <h2 id={`h-${s.id}`} className="font-display text-2xl font-extrabold text-choc-700">
               {s.name} <span className="font-sans text-sm font-medium text-choc-500">({s.items.length})</span>
             </h2>
