@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { sectionImages, unsplashSrcSet, unsplashUrl } from "@/data/images";
 import { asset, cx } from "@/lib/format";
 
@@ -26,12 +26,21 @@ export default function SectionPhoto({
   const img = sectionImages[sectionId];
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const ref = useRef<HTMLImageElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el?.complete) return;
+    if (el.naturalWidth > 0) setLoaded(true);
+    else if (el.currentSrc) setFailed(true);
+  }, []);
 
   return (
     <div className={cx("relative overflow-hidden bg-cream-2", className)} style={{ aspectRatio: String(ratio) }}>
       {img && !failed ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
+          ref={ref}
           src={unsplashUrl(img.id, 960, ratio)}
           srcSet={unsplashSrcSet(img.id, ratio, maxWidth)}
           sizes={sizes}
